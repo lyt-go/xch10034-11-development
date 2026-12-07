@@ -1,4 +1,4 @@
-import { request } from './client'
+import { fetchJson, request } from './client'
 import { moduleMeta } from '@/data/modules'
 import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
 
@@ -38,12 +38,17 @@ export async function runAction(
   key: string,
   id: number,
   action: string,
+  data?: Record<string, unknown>,
 ): Promise<ActionResult> {
   const response = await request(`/api/${key}/${id}/actions`, {
     method: 'POST',
-    body: JSON.stringify({ action }),
+    body: JSON.stringify(data ? { action, data } : { action }),
   })
   return await response.json()
+}
+
+export async function getEntry(key: string, id: number | string): Promise<EntryRow> {
+  return fetchJson<EntryRow>(`/api/${key}/${id}`)
 }
 
 export async function downloadEntries(

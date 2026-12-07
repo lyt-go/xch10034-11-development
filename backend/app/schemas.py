@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Generic, TypeVar
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 T = TypeVar("T")
 
@@ -27,5 +27,10 @@ class EntryPayload(BaseModel):
 
 
 class ActionPayload(BaseModel):
+    # 会签等跨实体动作需要结构化参数（会议、单位、代表、授权、纸件编号等）；
+    # 同时允许把参数直接放在请求体顶层，由路由合并进 context，兼容不同调用方。
+    model_config = ConfigDict(extra="allow")
+
     action: str
     remark: str | None = None
+    data: dict[str, Any] = Field(default_factory=dict)

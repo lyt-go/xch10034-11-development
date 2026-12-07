@@ -6,6 +6,14 @@
         <p class="page-desc">{{ meta.desc }}</p>
       </div>
       <div class="page-actions">
+        <RouterLink
+          v-if="meta.headerLink"
+          class="btn"
+          :data-testid="meta.headerLink.testid || 'header-link'"
+          :to="meta.headerLink.to"
+        >
+          {{ meta.headerLink.label }}
+        </RouterLink>
         <button class="btn primary" data-testid="open-create" type="button" @click="openCreate">
           登记{{ meta.entity }}
         </button>
@@ -50,6 +58,14 @@
           <td v-for="column in meta.fields" :key="column">{{ row[column] ?? '—' }}</td>
           <td>{{ row.status }}</td>
           <td class="row-actions">
+            <RouterLink
+              v-if="meta.rowLink"
+              class="link"
+              :data-testid="`${meta.rowLink.testidPrefix || 'row-detail'}-${row.id}`"
+              :to="meta.rowLink.pattern.replace('{id}', String(row.id))"
+            >
+              {{ meta.rowLink.label }}
+            </RouterLink>
             <button
               v-for="action in meta.actions"
               :key="action"

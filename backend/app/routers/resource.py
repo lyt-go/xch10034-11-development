@@ -120,5 +120,12 @@ def create_entry(module: str, payload: EntryPayload) -> ActionResult:
 @router.post("/{module}/{entry_id}/actions", response_model=ActionResult)
 def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResult:
     service = require_service(module)
-    entry, message = service.run_action(entry_id, payload.action.strip())
+    # 结构化参数优先取 data；顶层多余字段（meeting_id/unit_name/agent_name 等）一并并入。
+    context: dict[str, Any] = dict(payload.data or {})
+    for key, value in (payload.model_extra or {}).items():
+        if key not in ("action", "remark", "data") and key not in context:
+            context[key] = value
+    if payload.remark and "remark" not in context:
+        context["remark"] = payload.remark
+    entry, message = service.run_action(entry_id, payload.action.strip(), context=context)
     return ActionResult(ok=entry is not None, message=message, entry=entry)
